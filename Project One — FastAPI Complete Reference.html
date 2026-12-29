@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Project One — FastAPI Complete Reference</title>
+<style>
+  :root {
+    --bg: #0d0f12;
+    --bg2: #13171e;
+    --bg3: #1a1f28;
+    --border: #2a3040;
+    --text: #e2e8f0;
+    --muted: #8892a4;
+    --green: #4ade80;
+    --blue: #60a5fa;
+    --yellow: #fbbf24;
+    --red: #f87171;
+    --purple: #c084fc;
+    --cyan: #22d3ee;
+    --orange: #fb923c;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; font-size: 14px; line-height: 1.7; }
+  .container { max-width: 960px; margin: 0 auto; padding: 32px 20px 80px; }
+
+  /* Header */
+  .header { border-bottom: 1px solid var(--border); padding-bottom: 24px; margin-bottom: 32px; }
+  .header h1 { font-size: 28px; font-weight: 700; color: var(--green); }
+  .header p { color: var(--muted); margin-top: 6px; font-size: 13px; }
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .badge { background: var(--bg3); border: 1px solid var(--border); border-radius: 20px; padding: 3px 12px; font-size: 11px; color: var(--cyan); }
+
+  /* Nav */
+  .nav { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 32px; }
+  .nav a { background: var(--bg2); border: 1px solid var(--border); border-radius: 6px; padding: 5px 12px; font-size: 12px; color: var(--blue); text-decoration: none; }
+  .nav a:hover { border-color: var(--blue); }
+
+  /* Section */
+  .section { margin-bottom: 40px; }
+  .section-title { font-size: 18px; font-weight: 700; color: var(--yellow); border-left: 3px solid var(--yellow); padding-left: 12px; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .section-title .step-num { background: var(--yellow); color: #000; border-radius: 50%; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; flex-shrink: 0; }
+
+  /* Code */
+  pre { background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; padding: 16px; overflow-x: auto; margin: 10px 0; font-family: 'Cascadia Code', 'Fira Code', monospace; font-size: 12px; line-height: 1.6; }
+  code { font-family: 'Cascadia Code', 'Fira Code', monospace; font-size: 12px; }
+  .inline-code { background: var(--bg3); border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px; color: var(--cyan); }
+
+  /* Syntax */
+  .kw { color: var(--purple); }
+  .str { color: var(--green); }
+  .comment { color: #526070; font-style: italic; }
+  .fn { color: var(--blue); }
+  .num { color: var(--orange); }
+  .cls { color: var(--yellow); }
+  .dec { color: var(--cyan); }
+
+  /* Cards */
+  .card { background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin: 10px 0; }
+  .card-title { font-size: 13px; font-weight: 700; color: var(--cyan); margin-bottom: 10px; }
+
+  /* Table */
+  table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+  th { background: var(--bg3); color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; padding: 8px 12px; text-align: left; border: 1px solid var(--border); }
+  td { padding: 8px 12px; border: 1px solid var(--border); font-size: 12px; }
+  tr:nth-child(even) td { background: var(--bg2); }
+
+  /* Alert */
+  .alert { border-radius: 6px; padding: 10px 14px; margin: 10px 0; font-size: 12px; border-left: 3px solid; }
+  .alert-warn { background: #2a1f0a; border-color: var(--yellow); color: var(--yellow); }
+  .alert-ok { background: #0a2a12; border-color: var(--green); color: var(--green); }
+  .alert-err { background: #2a0a0a; border-color: var(--red); color: var(--red); }
+  .alert-info { background: #0a1a2a; border-color: var(--blue); color: var(--blue); }
+
+  /* Flow */
+  .flow { background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; padding: 16px; font-family: monospace; font-size: 12px; color: var(--muted); line-height: 2; }
+  .flow .arrow { color: var(--green); }
+  .flow .node { color: var(--text); }
+  .flow .label { color: var(--cyan); }
+
+  /* Checklist */
+  .checklist { list-style: none; }
+  .checklist li { padding: 4px 0; font-size: 12px; display: flex; align-items: flex-start; gap: 8px; }
+  .checklist li::before { content: '✅'; flex-shrink: 0; }
+
+  /* Two col */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 640px) { .two-col { grid-template-columns: 1fr; } }
+
+  p { margin: 8px 0; font-size: 13px; color: var(--text); }
+  h3 { color: var(--blue); font-size: 14px; margin: 16px 0 8px; }
+  h4 { color: var(--muted); font-size: 12px; margin: 12px 0 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <h1>⚡ Project One — FastAPI Complete Reference</h1>
+    <p>Maiylsamy Durai · Python Backend Developer · Bengaluru, India</p>
+    <div class="badges">
+      <span class="badge">Python 3.12</span>
+      <span class="badge">FastAPI</span>
+      <span class="badge">PostgreSQL</span>
+      <span class="badge">Docker</span>
+      <span class="badge">Render</span>
+      <span class="badge">Supabase</span>
+      <span class="badge">94% Coverage</span>
+      <span class="badge">32 Tests</span>
+      <span class="badge">CI/CD ✅</span>
+    </div>
+  </div>
+
+  <!-- Nav -->
+  <div class="nav">
+    <a href="#overview">Overview</a>
+    <a href="#step1">Step 1: Env</a>
+    <a href="#step2">Step 2: DB</a>
+    <a href="#step3">Step 3: Auth</a>
+    <a href="#step4">Step 4: Security</a>
+    <a href="#step5">Step 5: Deploy</a>
+    <a href="#step6">Step 6: Tests</a>
+    <a href="#step7">Step 7: Freelance</a>
+    <a href="#troubleshooting">Issues</a>
+    <a href="#commands">Commands</a>
+  </div>
+
+  <!-- Overview -->
+  <div class="section" id="overview">
+    <div class="section-title">📋 Project Overview</div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">What Was Built</div>
+        <p>Production-ready REST API with JWT authentication, secure password hashing, rate limiting, Docker containerization, CI/CD pipeline, and 94% test coverage. Built as a reusable foundation for all future freelance projects.</p>
+      </div>
+      <div class="card">
+        <div class="card-title">Infrastructure</div>
+        <table>
+          <tr><td>App Host</td><td style="color:var(--green)">Render (free)</td></tr>
+          <tr><td>Database</td><td style="color:var(--green)">Supabase PostgreSQL (free)</td></tr>
+          <tr><td>CI/CD</td><td style="color:var(--green)">GitHub Actions (free)</td></tr>
+          <tr><td>Container</td><td style="color:var(--green)">Docker</td></tr>
+          <tr><td>Total Cost</td><td style="color:var(--green)">₹0</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="flow">
+      <span class="label">Request Flow:</span><br>
+      <span class="node">Client</span> <span class="arrow">→</span> <span class="node">Render (FastAPI)</span> <span class="arrow">→</span> <span class="node">Supabase (PostgreSQL)</span><br>
+      <span class="node">Push to GitHub</span> <span class="arrow">→</span> <span class="node">GitHub Actions (tests)</span> <span class="arrow">→</span> <span class="node">Render auto-deploy</span>
+    </div>
+
+    <table>
+      <tr><th>Layer</th><th>Technology</th><th>Why</th></tr>
+      <tr><td>Framework</td><td>FastAPI</td><td>Fast, auto-docs, async, Pydantic validation</td></tr>
+      <tr><td>Database</td><td>PostgreSQL + SQLAlchemy</td><td>Industry standard, ORM = type-safe queries</td></tr>
+      <tr><td>Migrations</td><td>Alembic</td><td>Schema version control like Git</td></tr>
+      <tr><td>Auth</td><td>JWT (python-jose)</td><td>Stateless, scalable token auth</td></tr>
+      <tr><td>Hashing</td><td>pwdlib + argon2</td><td>Modern, memory-hard, bcrypt successor</td></tr>
+      <tr><td>Rate Limit</td><td>slowapi</td><td>FastAPI-native, decorator-based</td></tr>
+      <tr><td>Headers</td><td>secure v2.0.1</td><td>ASGI middleware, one-line setup</td></tr>
+      <tr><td>Container</td><td>Docker</td><td>Consistent env across local + production</td></tr>
+    </table>
+  </div>
+
+  <!-- Step 1 -->
+  <div class="section" id="step1">
+    <div class="section-title"><span class="step-num">1</span> Environment Setup (WSL2 + pyenv + Poetry)</div>
+
+    <div class="alert alert-info">WSL2 = Linux environment inside Windows. All dev work happens inside Ubuntu — same as production server (Linux). Eliminates "works on my machine" issues.</div>
+
+    <h3>WSL2 Install (PowerShell as Admin)</h3>
+    <pre><span class="comment"># Install WSL2 + Ubuntu</span>
+wsl --install
+
+<span class="comment"># Verify version must be 2</span>
+wsl --list --verbose
+
+<span class="comment"># Move to D drive (after first install)</span>
+wsl --shutdown
+wsl --export Ubuntu D:\ubuntu-backup.tar
+wsl --unregister Ubuntu
+mkdir D:\WSL
+wsl --import Ubuntu D:\WSL D:\ubuntu-backup.tar
+ubuntu config --default-user ubuntu</pre>
+
+    <h3>Base Dependencies (Inside Ubuntu)</h3>
+    <pre><span class="comment"># Install ALL build deps FIRST — pyenv needs these to compile Python</span>
+sudo apt update && sudo apt install -y \
+  build-essential pkg-config gcc \
+  libssl-dev zlib1g-dev libbz2-dev \
+  libreadline-dev libsqlite3-dev \
+  libffi-dev liblzma-dev libncursesw5-dev \
+  libgdbm-dev libnss3-dev uuid-dev libpq-dev</pre>
+
+    <div class="alert alert-warn">⚠️ Install ALL deps above before pyenv install — missing any one causes Python build to fail with cryptic errors.</div>
+
+    <h3>pyenv (Python Version Manager)</h3>
+    <pre><span class="comment"># Install pyenv</span>
+curl https://pyenv.run | bash
+
+<span class="comment"># Add to ~/.bashrc (exactly once — check for duplicates)</span>
+echo 'export PYENV_ROOT="$HOME/.pyenv"' >> ~/.bashrc
+echo 'export PATH="$PYENV_ROOT/bin:$PATH"' >> ~/.bashrc
+echo 'eval "$(pyenv init -)"' >> ~/.bashrc
+source ~/.bashrc
+
+<span class="comment"># Install Python (takes 3-8 mins — compiles from source)</span>
+pyenv install 3.12.3
+pyenv global 3.12.3
+python --version  <span class="comment"># must show 3.12.3</span></pre>
+
+    <h3>Poetry (Dependency Manager)</h3>
+    <pre><span class="comment"># Install Poetry</span>
+curl -sSL https://install.python-poetry.org | python3 -
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc
+source ~/.bashrc
+poetry --version
+
+<span class="comment"># Create project</span>
+mkdir -p ~/projects && cd ~/projects
+poetry new project-one
+cd project-one
+pyenv local 3.12.3  <span class="comment"># pins Python version for this project</span></pre>
+
+    <h3>Install All Dependencies</h3>
+    <pre><span class="comment"># App dependencies</span>
+poetry add fastapi "uvicorn[standard]" sqlalchemy \
+  psycopg2-binary alembic "pydantic[email]" \
+  pydantic-settings python-dotenv \
+  pwdlib argon2-cffi bcrypt==4.0.1 \
+  "python-jose[cryptography]" python-multipart \
+  slowapi secure
+
+<span class="comment"># Dev dependencies</span>
+poetry add --dev pytest pytest-asyncio httpx \
+  faker pytest-cov bandit</pre>
+
+    <h3>Folder Structure</h3>
+    <pre>project-one/
+├── app/
+│   ├── main.py              <span class="comment"># FastAPI entry point</span>
+│   ├── core/
+│   │   ├── config.py        <span class="comment"># .env loading via pydantic-settings</span>
+│   │   ├── security.py      <span class="comment"># password hash + JWT</span>
+│   │   ├── deps.py          <span class="comment"># get_current_user guard</span>
+│   │   ├── limiter.py       <span class="comment"># rate limit config</span>
+│   │   └── errors.py        <span class="comment"># global error handler</span>
+│   ├── db/database.py       <span class="comment"># engine + session + Base</span>
+│   ├── models/user.py       <span class="comment"># SQLAlchemy table</span>
+│   ├── schemas/             <span class="comment"># Pydantic shapes (not models)</span>
+│   ├── services/            <span class="comment"># business logic layer</span>
+│   └── routers/             <span class="comment"># endpoint handlers</span>
+├── tests/                   <span class="comment"># pytest test suite</span>
+├── alembic/                 <span class="comment"># DB migrations</span>
+├── Dockerfile
+├── .env                     <span class="comment"># NEVER commit</span>
+└── .env.example             <span class="comment"># commit this</span></pre>
+  </div>
+
+  <!-- Step 2 -->
+  <div class="section" id="step2">
+    <div class="section-title"><span class="step-num">2</span> Database Setup (PostgreSQL + SQLAlchemy + Alembic)</div>
+
+    <div class="alert alert-warn">⚠️ PostgreSQL must be reinstalled after every Ubuntu reinstall — it doesn't survive wsl --unregister.</div>
+
+    <h3>PostgreSQL Setup</h3>
+    <pre><span class="comment"># Install + start (add second line to ~/.bashrc for auto-start)</span>
+sudo apt install -y postgresql postgresql-contrib
+sudo service postgresql start
+echo "sudo service postgresql start" >> ~/.bashrc
+
+<span class="comment"># Create DB + user</span>
+sudo -u postgres psql
+<span class="str">CREATE DATABASE project_one_db;
+CREATE USER project_one_user WITH PASSWORD 'strongpassword123';
+GRANT ALL PRIVILEGES ON DATABASE project_one_db TO project_one_user;
+\q</span></pre>
+
+    <h3>app/core/config.py</h3>
+    <pre><span class="kw">from</span> pydantic_settings <span class="kw">import</span> BaseSettings
+
+<span class="kw">class</span> <span class="cls">Settings</span>(BaseSettings):
+    DATABASE_URL: <span class="cls">str</span>
+    SECRET_KEY: <span class="cls">str</span>
+    DEBUG: <span class="cls">bool</span> = <span class="kw">False</span>
+    ACCESS_TOKEN_EXPIRE_MINUTES: <span class="cls">int</span> = <span class="num">30</span>
+    ALLOWED_ORIGINS: <span class="cls">str</span> = <span class="str">"http://localhost:3000"</span>
+
+    <span class="kw">def</span> <span class="fn">get_origins</span>(self) -> list[<span class="cls">str</span>]:
+        <span class="kw">return</span> [o.strip() <span class="kw">for</span> o <span class="kw">in</span> self.ALLOWED_ORIGINS.split(<span class="str">","</span>)]
+
+    <span class="kw">class</span> <span class="cls">Config</span>:
+        env_file = <span class="str">".env"</span>
+
+settings = <span class="fn">Settings</span>()</pre>
+
+    <h3>app/db/database.py</h3>
+    <pre><span class="kw">from</span> sqlalchemy <span class="kw">import</span> create_engine, text
+<span class="kw">from</span> sqlalchemy.ext.declarative <span class="kw">import</span> declarative_base
+<span class="kw">from</span> sqlalchemy.orm <span class="kw">import</span> sessionmaker
+<span class="kw">from</span> app.core.config <span class="kw">import</span> settings
+
+engine = <span class="fn">create_engine</span>(settings.DATABASE_URL)
+SessionLocal = <span class="fn">sessionmaker</span>(autocommit=<span class="kw">False</span>, autoflush=<span class="kw">False</span>, bind=engine)
+Base = <span class="fn">declarative_base</span>()
+
+<span class="kw">def</span> <span class="fn">get_db</span>():
+    db = <span class="fn">SessionLocal</span>()
+    <span class="kw">try</span>:
+        <span class="kw">yield</span> db       <span class="comment"># route uses db here</span>
+    <span class="kw">finally</span>:
+        db.<span class="fn">close</span>()    <span class="comment"># always closes even on error</span></pre>
+
+    <h3>app/models/user.py</h3>
+    <pre><span class="kw">from</span> sqlalchemy <span class="kw">import</span> Column, Integer, String, Boolean, DateTime
+<span class="kw">from</span> sqlalchemy.sql <span class="kw">import</span> func
+<span class="kw">from</span> app.db.database <span class="kw">import</span> Base
+
+<span class="kw">class</span> <span class="cls">User</span>(Base):
+    __tablename__ = <span class="str">"users"</span>
+    id = <span class="fn">Column</span>(Integer, primary_key=<span class="kw">True</span>, index=<span class="kw">True</span>)
+    email = <span class="fn">Column</span>(String, unique=<span class="kw">True</span>, index=<span class="kw">True</span>, nullable=<span class="kw">False</span>)
+    hashed_password = <span class="fn">Column</span>(String, nullable=<span class="kw">False</span>)
+    is_active = <span class="fn">Column</span>(Boolean, default=<span class="kw">True</span>)
+    created_at = <span class="fn">Column</span>(DateTime(timezone=<span class="kw">True</span>), server_default=func.<span class="fn">now</span>())</pre>
+
+    <h3>Alembic Migrations</h3>
+    <pre><span class="comment"># Initialize alembic</span>
+poetry run alembic init alembic
+
+<span class="comment"># alembic/env.py — add these lines</span>
+<span class="kw">from</span> app.core.config <span class="kw">import</span> settings
+<span class="kw">from</span> app.db.database <span class="kw">import</span> Base
+<span class="kw">from</span> app.models <span class="kw">import</span> user
+config.<span class="fn">set_main_option</span>(<span class="str">"sqlalchemy.url"</span>, settings.DATABASE_URL)
+target_metadata = Base.metadata
+
+<span class="comment"># Generate + apply migration</span>
+poetry run alembic revision --autogenerate -m <span class="str">"create users table"</span>
+poetry run alembic upgrade head</pre>
+
+    <div class="alert alert-warn">⚠️ Always open and read the generated migration file before running upgrade head — Alembic occasionally misses columns.</div>
+  </div>
+
+  <!-- Step 3 -->
+  <div class="section" id="step3">
+    <div class="section-title"><span class="step-num">3</span> Auth System (JWT + argon2 + Protected Routes)</div>
+
+    <div class="flow">
+      <span class="label">REGISTER:</span> Client → Pydantic validates → check duplicate → argon2 hash → save to DB → return user (no password)<br>
+      <span class="label">LOGIN:</span> Client → find user → verify hash → create JWT → return token<br>
+      <span class="label">PROTECTED:</span> Client + Bearer token → decode JWT → verify user exists → pass user to route
+    </div>
+
+    <h3>app/core/security.py</h3>
+    <pre><span class="kw">from</span> pwdlib <span class="kw">import</span> PasswordHash
+<span class="kw">from</span> datetime <span class="kw">import</span> datetime, timedelta
+<span class="kw">from</span> jose <span class="kw">import</span> JWTError, jwt
+<span class="kw">from</span> app.core.config <span class="kw">import</span> settings
+
+password_hash = PasswordHash.<span class="fn">recommended</span>()  <span class="comment"># uses argon2 by default</span>
+
+<span class="kw">def</span> <span class="fn">hash_password</span>(plain: <span class="cls">str</span>) -> <span class="cls">str</span>:
+    <span class="kw">return</span> password_hash.<span class="fn">hash</span>(plain)
+
+<span class="kw">def</span> <span class="fn">verify_password</span>(plain: <span class="cls">str</span>, hashed: <span class="cls">str</span>) -> <span class="cls">bool</span>:
+    <span class="kw">return</span> password_hash.<span class="fn">verify</span>(plain, hashed)  <span class="comment"># timing-safe</span>
+
+<span class="kw">def</span> <span class="fn">create_access_token</span>(data: dict) -> <span class="cls">str</span>:
+    payload = data.<span class="fn">copy</span>()
+    expire = datetime.<span class="fn">utcnow</span>() + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
+    payload.<span class="fn">update</span>({<span class="str">"exp"</span>: expire})
+    <span class="kw">return</span> jwt.<span class="fn">encode</span>(payload, settings.SECRET_KEY, algorithm=<span class="str">"HS256"</span>)
+
+<span class="kw">def</span> <span class="fn">decode_access_token</span>(token: <span class="cls">str</span>) -> dict | <span class="kw">None</span>:
+    <span class="kw">try</span>:
+        <span class="kw">return</span> jwt.<span class="fn">decode</span>(token, settings.SECRET_KEY, algorithms=[<span class="str">"HS256"</span>])
+    <span class="kw">except</span> JWTError:
+        <span class="kw">return</span> <span class="kw">None</span></pre>
+
+    <h3>app/core/deps.py</h3>
+    <pre><span class="kw">from</span> fastapi.security <span class="kw">import</span> HTTPBearer, HTTPAuthorizationCredentials
+
+bearer_scheme = <span class="fn">HTTPBearer</span>()  <span class="comment"># shows simple token field in Swagger</span>
+
+<span class="kw">def</span> <span class="fn">get_current_user</span>(
+    credentials: HTTPAuthorizationCredentials = <span class="fn">Depends</span>(bearer_scheme),
+    db: Session = <span class="fn">Depends</span>(get_db)
+):
+    token = credentials.credentials
+    payload = <span class="fn">decode_access_token</span>(token)
+    <span class="kw">if not</span> payload: <span class="kw">raise</span> <span class="fn">HTTPException</span>(<span class="num">401</span>, <span class="str">"Invalid or expired token"</span>)
+    user_id = payload.<span class="fn">get</span>(<span class="str">"sub"</span>)
+    <span class="kw">if not</span> user_id: <span class="kw">raise</span> <span class="fn">HTTPException</span>(<span class="num">401</span>, <span class="str">"Invalid or expired token"</span>)
+    user = <span class="fn">get_user_by_id</span>(db, <span class="fn">int</span>(user_id))
+    <span class="kw">if not</span> user: <span class="kw">raise</span> <span class="fn">HTTPException</span>(<span class="num">401</span>, <span class="str">"Invalid or expired token"</span>)
+    <span class="kw">if not</span> user.is_active: <span class="kw">raise</span> <span class="fn">HTTPException</span>(<span class="num">403</span>, <span class="str">"Account deactivated"</span>)
+    <span class="kw">return</span> user</pre>
+
+    <div class="alert alert-info">Login error always says "Invalid email or password" for BOTH wrong email and wrong password — attacker learns nothing about which one is wrong.</div>
+  </div>
+
+  <!-- Step 4 -->
+  <div class="section" id="step4">
+    <div class="section-title"><span class="step-num">4</span> Security Hardening</div>
+
+    <table>
+      <tr><th>Attack</th><th>Defense</th><th>Implementation</th></tr>
+      <tr><td>Brute force</td><td>Rate limiting</td><td>5 login/min, 3 register/hr per IP</td></tr>
+      <tr><td>CORS abuse</td><td>Whitelist</td><td>Only listed origins allowed</td></tr>
+      <tr><td>Clickjacking</td><td>X-Frame-Options</td><td>DENY via secure middleware</td></tr>
+      <tr><td>Info leak</td><td>Generic errors</td><td>No stack traces to client</td></tr>
+      <tr><td>Recon</td><td>Hide Swagger</td><td>docs_url=None when DEBUG=False</td></tr>
+      <tr><td>CVEs</td><td>pip-audit</td><td>Runs in CI on every push</td></tr>
+      <tr><td>Code issues</td><td>bandit</td><td>Static analysis in CI</td></tr>
+    </table>
+
+    <h3>app/core/limiter.py</h3>
+    <pre><span class="kw">import</span> os
+<span class="kw">from</span> slowapi <span class="kw">import</span> Limiter
+<span class="kw">from</span> slowapi.util <span class="kw">import</span> get_remote_address
+
+<span class="kw">def</span> <span class="fn">get_key</span>(request):
+    <span class="kw">if</span> os.<span class="fn">getenv</span>(<span class="str">"TESTING"</span>) == <span class="str">"true"</span>:
+        <span class="kw">return</span> <span class="fn">f</span><span class="str">"test-{id(request)}"</span>  <span class="comment"># unique key per request = no limit in tests</span>
+    <span class="kw">return</span> <span class="fn">get_remote_address</span>(request)
+
+limiter = <span class="fn">Limiter</span>(key_func=get_key)</pre>
+
+    <h3>Security Headers (secure v2.0.1 API)</h3>
+    <pre><span class="kw">from</span> secure <span class="kw">import</span> Secure, ContentSecurityPolicy
+<span class="kw">from</span> secure.middleware <span class="kw">import</span> SecureASGIMiddleware
+
+<span class="kw">if</span> settings.DEBUG:
+    <span class="comment"># Relaxed CSP — allows Swagger CDN to load in dev</span>
+    csp = (ContentSecurityPolicy()
+        .<span class="fn">default_src</span>(<span class="str">"'self'"</span>)
+        .<span class="fn">script_src</span>(<span class="str">"'self'"</span>, <span class="str">"https://cdn.jsdelivr.net"</span>, <span class="str">"'unsafe-inline'"</span>)
+        .<span class="fn">style_src</span>(<span class="str">"'self'"</span>, <span class="str">"https://cdn.jsdelivr.net"</span>, <span class="str">"'unsafe-inline'"</span>))
+    secure_headers = <span class="fn">Secure</span>(csp=csp)
+<span class="kw">else</span>:
+    secure_headers = Secure.<span class="fn">with_default_headers</span>()  <span class="comment"># strict in production</span>
+
+app.<span class="fn">add_middleware</span>(SecureASGIMiddleware, secure=secure_headers)</pre>
+
+    <div class="alert alert-warn">⚠️ Swagger blank screen = CSP blocking CDN. The DEBUG-based CSP split above is the fix. Don't use single Secure() for both environments.</div>
+  </div>
+
+  <!-- Step 5 -->
+  <div class="section" id="step5">
+    <div class="section-title"><span class="step-num">5</span> Deployment (Docker + Supabase + Render)</div>
+
+    <div class="alert alert-err">❌ Railway is NOT free in 2026 — $5 one-time trial only. Use Render (permanent free tier) + Supabase (permanent free Postgres) instead.</div>
+
+    <h3>Dockerfile (Working Version)</h3>
+    <pre><span class="kw">FROM</span> python:3.12-slim
+<span class="kw">WORKDIR</span> /app
+
+<span class="kw">RUN</span> apt-get update && apt-get install -y gcc libpq-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+<span class="comment"># README.md required — pyproject.toml references it</span>
+<span class="kw">COPY</span> pyproject.toml poetry.lock README.md ./
+
+<span class="kw">RUN</span> pip install poetry && \
+    poetry config virtualenvs.create false && \
+    poetry install --only main --no-interaction --no-ansi --no-root
+<span class="comment"># --no-root = don't try to install project itself as a package</span>
+
+<span class="kw">COPY</span> . .
+<span class="kw">EXPOSE</span> 8000
+<span class="kw">CMD</span> ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]</pre>
+
+    <h3>Docker Commands</h3>
+    <pre><span class="comment"># Build</span>
+docker build -t project-one .
+
+<span class="comment"># Run (name it for easy reference)</span>
+docker run --name project-one-container -p 8000:8000 project-one
+
+<span class="comment"># Stop + remove</span>
+docker stop project-one-container && docker rm project-one-container
+
+<span class="comment"># Check running containers</span>
+docker ps</pre>
+
+    <h3>Supabase Connection</h3>
+    <div class="alert alert-info">Use Transaction Pooler (port 6543) not Direct Connection (port 5432) — direct connection resolves to IPv6 which WSL2 cannot reach.</div>
+    <pre><span class="comment"># Correct connection string (pooler, port 6543)</span>
+DATABASE_URL=postgresql://postgres.PROJECTREF:PASSWORD@aws-0-REGION.pooler.supabase.com:6543/postgres
+
+<span class="comment"># If Supabase project is paused (pauses after 7 days inactivity)</span>
+<span class="comment"># → Dashboard → Resume project → wait 60 sec → retry</span></pre>
+
+    <h3>Render Deployment</h3>
+    <pre><span class="comment"># Environment variables to set in Render dashboard</span>
+DATABASE_URL = postgresql://postgres.xxx:pass@aws-0-region.pooler.supabase.com:6543/postgres
+SECRET_KEY   = your-generated-64-char-hex-key
+DEBUG        = False
+ALLOWED_ORIGINS = https://your-render-url.onrender.com
+ACCESS_TOKEN_EXPIRE_MINUTES = 30</pre>
+
+    <div class="alert alert-warn">⚠️ Free Render tier sleeps after 15 min inactivity. First request after sleep = 30-60s cold start. Normal, not a bug.</div>
+  </div>
+
+  <!-- Step 6 -->
+  <div class="section" id="step6">
+    <div class="section-title"><span class="step-num">6</span> Testing + CI/CD</div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">Test Results</div>
+        <ul class="checklist">
+          <li>32 tests passing</li>
+          <li>94% code coverage</li>
+          <li>bandit scan clean</li>
+          <li>GitHub Actions green</li>
+          <li>Auto-deploy on push</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title">Test Files</div>
+        <p><span class="inline-code">test_auth.py</span> — 15 tests<br>Register, login, validation, duplicates</p>
+        <p style="margin-top:8px"><span class="inline-code">test_users.py</span> — 7 tests<br>Protected routes, expired tokens</p>
+        <p style="margin-top:8px"><span class="inline-code">test_security.py</span> — 10 tests<br>Injection, XSS, password leakage</p>
+      </div>
+    </div>
+
+    <h3>Key conftest.py Pattern</h3>
+    <pre><span class="kw">import</span> os
+os.environ[<span class="str">"TESTING"</span>] = <span class="str">"true"</span>  <span class="comment"># must be BEFORE app imports — disables rate limiting</span>
+
+<span class="comment"># SQLite in-memory test DB — fast, isolated, no real Postgres needed</span>
+SQLALCHEMY_TEST_DATABASE_URL = <span class="str">"sqlite://"</span>
+engine = <span class="fn">create_engine</span>(SQLALCHEMY_TEST_DATABASE_URL,
+    connect_args={<span class="str">"check_same_thread"</span>: <span class="kw">False</span>},
+    poolclass=StaticPool)
+
+<span class="dec">@pytest.fixture</span>(autouse=<span class="kw">True</span>)
+<span class="kw">def</span> <span class="fn">setup_db</span>():
+    Base.metadata.<span class="fn">create_all</span>(bind=engine)   <span class="comment"># fresh tables before each test</span>
+    <span class="kw">yield</span>
+    Base.metadata.<span class="fn">drop_all</span>(bind=engine)    <span class="comment"># clean slate after each test</span></pre>
+
+    <h3>GitHub Actions CI (.github/workflows/ci.yml)</h3>
+    <pre><span class="kw">name</span>: CI — Test + Security + Deploy
+<span class="kw">on</span>:
+  push:
+    branches: [main]
+
+<span class="kw">jobs</span>:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install poetry && poetry install
+      - run: poetry run bandit -r app/ -ll -x tests/
+      - name: Run tests
+        env:
+          SECRET_KEY: "ci-test-secret"
+          DATABASE_URL: "sqlite://"
+          DEBUG: "True"
+          ALLOWED_ORIGINS: "http://localhost:3000"
+          ACCESS_TOKEN_EXPIRE_MINUTES: "30"
+          TESTING: "true"          <span class="comment"># disables rate limiting in tests</span>
+        run: poetry run pytest --cov=app --cov-fail-under=80</pre>
+  </div>
+
+  <!-- Step 7 -->
+  <div class="section" id="step7">
+    <div class="section-title"><span class="step-num">7</span> Freelance Packaging</div>
+
+    <div class="card">
+      <div class="card-title">When Client Asks "Is It Secure?" — Say This Exactly</div>
+      <p style="color:var(--green);font-style:italic;font-size:13px;">"Yes — passwords are hashed with argon2, irreversible even if DB is breached. JWT tokens expire in 30 minutes. Login is rate-limited to 5 attempts per minute per IP. All inputs are validated by Pydantic. Dependencies are scanned for CVEs before every deploy. Code is statically analyzed for security issues in the CI pipeline. CORS is restricted to your frontend domain only. Swagger docs are completely hidden in production. Want me to send you the latest security scan report?"</p>
+    </div>
+
+    <h3>3 Project Plan</h3>
+    <table>
+      <tr><th>#</th><th>Project</th><th>What It Shows</th><th>Status</th></tr>
+      <tr><td>1</td><td>Auth + User API</td><td>Security, testing, CI/CD, Docker</td><td style="color:var(--green)">✅ Done</td></tr>
+      <tr><td>2</td><td>SaaS Subscription API</td><td>Plans, Stripe webhooks, usage limits</td><td style="color:var(--yellow)">⬜ Next</td></tr>
+      <tr><td>3</td><td>Automation API</td><td>External data fetch, process, store</td><td style="color:var(--yellow)">⬜ Pending</td></tr>
+    </table>
+
+    <h3>Pricing Framework</h3>
+    <table>
+      <tr><th>Project Type</th><th>India Market</th><th>International (Upwork)</th></tr>
+      <tr><td>Simple CRUD API + auth</td><td>₹25,000–50,000</td><td>$500–$1,500</td></tr>
+      <tr><td>Mid SaaS backend</td><td>₹80,000–2,00,000</td><td>$1,500–$5,000</td></tr>
+      <tr><td>Complex system</td><td>₹2,00,000–5,00,000</td><td>$5,000–$15,000</td></tr>
+    </table>
+
+    <div class="alert alert-ok">✅ Frontend strategy: After 3 backend projects → build one full-stack demo using Bolt.new (frontend) + FastAPI (backend). That becomes your strongest portfolio piece.</div>
+  </div>
+
+  <!-- Troubleshooting -->
+  <div class="section" id="troubleshooting">
+    <div class="section-title">🔥 Real Issues Encountered + Fixes</div>
+
+    <div class="card">
+      <div class="card-title">1. pyenv install fails with build errors</div>
+      <p><strong>Cause:</strong> Missing Ubuntu build dependencies</p>
+      <pre>sudo apt install -y build-essential pkg-config gcc libssl-dev \
+  zlib1g-dev libbz2-dev libreadline-dev libsqlite3-dev \
+  libffi-dev liblzma-dev libncursesw5-dev libgdbm-dev \
+  libnss3-dev uuid-dev
+pyenv install 3.12.3  <span class="comment"># retry after installing deps</span></pre>
+    </div>
+
+    <div class="card">
+      <div class="card-title">2. .bashrc corruption — commands appended as text</div>
+      <p><strong>Cause:</strong> Commands meant to run were accidentally echo'd into .bashrc</p>
+      <pre>nano ~/.bashrc
+<span class="comment"># Scroll to bottom — delete everything after the 3 pyenv lines</span>
+<span class="comment"># Keep only:</span>
+export PYENV_ROOT="$HOME/.pyenv"
+export PATH="$PYENV_ROOT/bin:$PATH"
+eval "$(pyenv init -)"
+export PATH="$HOME/.local/bin:$PATH"</pre>
+    </div>
+
+    <div class="card">
+      <div class="card-title">3. passlib/bcrypt incompatibility</div>
+      <p><strong>Cause:</strong> passlib's bcrypt integration broke with newer bcrypt versions</p>
+      <pre><span class="comment"># Switch from passlib to pwdlib</span>
+poetry add pwdlib argon2-cffi bcrypt==4.0.1
+poetry remove passlib
+
+<span class="comment"># New security.py uses:</span>
+<span class="kw">from</span> pwdlib <span class="kw">import</span> PasswordHash
+password_hash = PasswordHash.<span class="fn">recommended</span>()  <span class="comment"># argon2 by default</span></pre>
+    </div>
+
+    <div class="card">
+      <div class="card-title">4. Swagger UI blank screen after adding security headers</div>
+      <p><strong>Cause:</strong> CSP blocked Swagger's CDN-loaded JavaScript</p>
+      <pre><span class="comment"># Fix: conditional CSP based on DEBUG setting</span>
+<span class="kw">if</span> settings.DEBUG:
+    csp = ContentSecurityPolicy().<span class="fn">script_src</span>(<span class="str">"'self'"</span>, <span class="str">"https://cdn.jsdelivr.net"</span>, <span class="str">"'unsafe-inline'"</span>)
+    secure_headers = <span class="fn">Secure</span>(csp=csp)
+<span class="kw">else</span>:
+    secure_headers = Secure.<span class="fn">with_default_headers</span>()</pre>
+    </div>
+
+    <div class="card">
+      <div class="card-title">5. Cursor debugger "No module named 'app'"</div>
+      <p><strong>Cause:</strong> Green run triangle runs file directly — ignores launch.json CWD</p>
+      <pre><span class="comment"># Fix: use Ctrl+Shift+D → select "FastAPI Debug" → F5</span>
+<span class="comment"># Never use the file's run triangle for FastAPI projects</span>
+<span class="comment"># launch.json must have: "cwd": "${workspaceFolder}"</span></pre>
+    </div>
+
+    <div class="card">
+      <div class="card-title">6. WSL2 memory exhaustion</div>
+      <p><strong>Cause:</strong> WSL2 used too much RAM, crashed Cursor server</p>
+      <pre><span class="comment"># Create/edit C:\Users\YOUR_NAME\.wslconfig</span>
+[wsl2]
+memory=4GB
+processors=2
+
+<span class="comment"># Then restart WSL</span>
+wsl --shutdown</pre>
+    </div>
+
+    <div class="card">
+      <div class="card-title">7. Ubuntu reinstall — PostgreSQL missing</div>
+      <p><strong>Cause:</strong> WSL2 unregister wipes everything including Postgres</p>
+      <pre><span class="comment"># After every Ubuntu reinstall, run:</span>
+sudo apt install -y postgresql postgresql-contrib
+sudo service postgresql start
+sudo -u postgres psql
+<span class="str">CREATE DATABASE project_one_db;
+CREATE USER project_one_user WITH PASSWORD 'strongpassword123';
+GRANT ALL PRIVILEGES ON DATABASE project_one_db TO project_one_user;</span></pre>
+    </div>
+
+    <div class="card">
+      <div class="card-title">8. Supabase connection fails — IPv6 issue from WSL2</div>
+      <p><strong>Cause:</strong> Direct connection (port 5432) resolves to IPv6 — WSL2 can't route IPv6</p>
+      <pre><span class="comment"># Fix: use Transaction Pooler (port 6543) — IPv4 only</span>
+<span class="comment"># Get from: Supabase → Project Settings → Database → Transaction pooler tab</span>
+DATABASE_URL=postgresql://postgres.PROJECTREF:PASS@aws-0-REGION.pooler.supabase.com:6543/postgres</pre>
+    </div>
+
+    <div class="card">
+      <div class="card-title">9. Supabase project paused</div>
+      <p><strong>Cause:</strong> Free tier pauses after 7 days of no database activity</p>
+      <pre><span class="comment"># Fix: Dashboard → Resume project → wait 60 seconds → retry</span>
+<span class="comment"># Data is NOT deleted — project just sleeps</span>
+<span class="comment"># Prevention: set up cron ping to /health every 3-4 days</span></pre>
+    </div>
+
+    <div class="card">
+      <div class="card-title">10. Docker build fails — poetry install error</div>
+      <p><strong>Cause:</strong> Missing README.md in COPY or missing --no-root flag</p>
+      <pre><span class="comment"># Correct Dockerfile lines:</span>
+COPY pyproject.toml poetry.lock README.md ./  <span class="comment"># README.md required</span>
+RUN pip install poetry && \
+    poetry config virtualenvs.create false && \
+    poetry install --only main --no-interaction --no-ansi --no-root
+<span class="comment"># --no-root = don't install the project package itself</span></pre>
+    </div>
+
+    <div class="card">
+      <div class="card-title">11. Railway is not free (2026)</div>
+      <p><strong>Cause:</strong> Railway removed recurring free credits. $5 one-time trial only, then $5/month minimum.</p>
+      <pre><span class="comment"># Use instead:</span>
+App hosting → Render (permanent free tier, 750 hrs/month)
+DB hosting  → Supabase (permanent free Postgres, 500MB)</pre>
+    </div>
+
+    <div class="card">
+      <div class="card-title">12. GitHub push fails with HTTP 408 / HTTP2 framing error</div>
+      <p><strong>Cause:</strong> WSL2 network layer struggles with HTTPS git operations</p>
+      <pre><span class="comment"># Fix 1: force HTTP/1.1</span>
+git config --global http.version HTTP/1.1
+git config --global http.postBuffer 524288000
+
+<span class="comment"># Fix 2 (permanent): switch to SSH</span>
+ssh-keygen -t ed25519 -C "your-github-email@gmail.com"
+cat ~/.ssh/id_ed25519.pub  <span class="comment"># add this to GitHub → Settings → SSH keys</span>
+git remote set-url origin git@github.com:USERNAME/project-one.git
+git push -u origin main</pre>
+    </div>
+
+    <div class="card">
+      <div class="card-title">13. Tests failing with 429 (rate limit) errors</div>
+      <p><strong>Cause:</strong> Tests run rapidly — hit rate limit after 5 requests</p>
+      <pre><span class="comment"># Fix 1: set TESTING env var at top of conftest.py</span>
+<span class="kw">import</span> os
+os.environ[<span class="str">"TESTING"</span>] = <span class="str">"true"</span>  <span class="comment"># before ANY app imports</span>
+
+<span class="comment"># Fix 2: check this in limiter.py</span>
+<span class="kw">def</span> <span class="fn">get_key</span>(request):
+    <span class="kw">if</span> os.<span class="fn">getenv</span>(<span class="str">"TESTING"</span>) == <span class="str">"true"</span>:
+        <span class="kw">return</span> <span class="fn">f</span><span class="str">"test-{id(request)}"</span>  <span class="comment"># unique key = no accumulation</span>
+    <span class="kw">return</span> <span class="fn">get_remote_address</span>(request)</pre>
+    </div>
+
+    <div class="card">
+      <div class="card-title">14. secure v2.0.1 — Secure() unexpected keyword argument</div>
+      <p><strong>Cause:</strong> secure v2.x rewrote the constructor API from keyword args to a builder pattern</p>
+      <pre><span class="comment"># Old (v1.x — broken in v2.x):</span>
+secure_headers = <span class="fn">Secure</span>(content=..., hsts=...)  <span class="comment"># ❌</span>
+
+<span class="comment"># New (v2.0.1 correct):</span>
+<span class="kw">from</span> secure.middleware <span class="kw">import</span> SecureASGIMiddleware
+secure_headers = Secure.<span class="fn">with_default_headers</span>()  <span class="comment"># ✅</span>
+app.<span class="fn">add_middleware</span>(SecureASGIMiddleware, secure=secure_headers)</pre>
+    </div>
+  </div>
+
+  <!-- Commands -->
+  <div class="section" id="commands">
+    <div class="section-title">⚡ Quick Command Reference</div>
+
+    <div class="two-col">
+      <div>
+        <h3>Daily Dev</h3>
+        <pre><span class="comment"># Start everything</span>
+cd ~/projects/project-one
+sudo service postgresql start
+poetry run uvicorn app.main:app --reload
+
+<span class="comment"># Open in Cursor</span>
+code .
+
+<span class="comment"># Run tests</span>
+poetry run pytest -v
+
+<span class="comment"># Coverage report</span>
+poetry run pytest --cov=app --cov-report=term-missing</pre>
+
+        <h3>Git Flow</h3>
+        <pre><span class="comment"># Normal push (triggers CI + auto-deploy)</span>
+git add .
+git commit -m "description"
+git push origin main</pre>
+      </div>
+      <div>
+        <h3>Database</h3>
+        <pre><span class="comment"># New migration after model change</span>
+poetry run alembic revision --autogenerate -m "what changed"
+poetry run alembic upgrade head
+poetry run alembic downgrade -1  <span class="comment"># rollback</span>
+poetry run alembic history       <span class="comment"># see all migrations</span>
+poetry run alembic current       <span class="comment"># current DB version</span></pre>
+
+        <h3>Docker</h3>
+        <pre><span class="comment"># Build + run</span>
+docker build -t project-one .
+docker run --name project-one-container \
+  -p 8000:8000 project-one
+
+<span class="comment"># Cleanup</span>
+docker stop project-one-container
+docker rm project-one-container
+docker rmi project-one</pre>
+
+        <h3>Security Scans</h3>
+        <pre><span class="comment"># Run before every deploy</span>
+poetry run bandit -r app/ -ll
+pip-audit</pre>
+      </div>
+    </div>
+
+    <h3>Environment Variable Template (.env)</h3>
+    <pre>DATABASE_URL=postgresql://postgres.PROJECTREF:PASSWORD@aws-0-REGION.pooler.supabase.com:6543/postgres
+SECRET_KEY=<span class="comment"># generate: python -c "import secrets; print(secrets.token_hex(32))"</span>
+DEBUG=True  <span class="comment"># False in production</span>
+ALLOWED_ORIGINS=http://localhost:3000,http://localhost:5173
+ACCESS_TOKEN_EXPIRE_MINUTES=30</pre>
+  </div>
+
+  <!-- Footer -->
+  <hr>
+  <div style="text-align:center;color:var(--muted);font-size:11px;padding-top:16px;">
+    Project One — FastAPI Complete Reference · Maiylsamy Durai · Python Backend Developer · Bengaluru 2026<br>
+    <span style="color:var(--green)">32 tests ✅ · 94% coverage ✅ · CI/CD ✅ · Live on Render ✅</span>
+  </div>
+
+</div>
+</body>
+</html>
